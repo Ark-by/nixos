@@ -128,6 +128,13 @@ in
     pulse.enable = lib.mkDefault true;
   };
 
+  # ══ Firefox: политики из arch/links ═════════════════════════════════════════
+  # Файл лежит в etc/configs/firefox/policies.json (копируется из arch/links).
+  # userChrome.css пока не подключён — он требует профиль конкретного пользователя.
+  programs.firefox.policies = lib.mkIf (builtins.pathExists ./configs/firefox/policies.json) (
+    lib.importJSON ./configs/firefox/policies.json
+  );
+
   # ══ Порталы ═════════════════════════════════════════════════════════════════
   # Конфиг из Arch (links): общий дефолт — gtk, а ScreenCast/RemoteDesktop
   # отдаём luminous. xdg-desktop-portal-hyprland модуль Hyprland добавляет сам,

@@ -310,6 +310,13 @@ in
     pulse.enable = lib.mkDefault true;
   };
 
+  # ══ Firefox: политики из arch/links ═════════════════════════════════════════
+  # Файл лежит в etc/configs/firefox/policies.json (копируется из arch/links).
+  # userChrome.css пока не подключён — он требует профиль конкретного пользователя.
+  programs.firefox.policies = lib.mkIf (builtins.pathExists ./configs/firefox/policies.json) (
+    lib.importJSON ./configs/firefox/policies.json
+  );
+
   # ══ Порталы ═════════════════════════════════════════════════════════════════
   # Конфиг из Arch (links): общий дефолт — gtk, а ScreenCast/RemoteDesktop
   # отдаём luminous. xdg-desktop-portal-hyprland модуль Hyprland добавляет сам,
@@ -823,21 +830,25 @@ in
   };
 
   # ══ Zed ═════════════════════════════════════════════════════════════════════
-  # Настройки из config/zed/settings.json (exp). Тема — файл ark-tokyonight.json,
-  # его скачивает theme.sh (как логотип), ниже он линкуется только если есть.
+  # Настройки берём из config/zed/settings.json (ветка links), если файл скопирован;
+  # иначе остаются дефолты ниже. Тема — файл ark-tokyonight.json из configs/zed/themes.
   programs.zed-editor = {
     enable = true;
-    userSettings = {
-      theme = "Ark Tokyo Night";
-      buffer_font_family = "JetBrainsMono Nerd Font Mono";
-      buffer_font_size = 14.0;
-      ui_font_family = "JetBrainsMono Nerd Font";
-      ui_font_size = 14.0;
-      terminal = {
-        font_family = "JetBrainsMono Nerd Font Mono";
-        font_size = 14.0;
-      };
-    };
+    userSettings =
+      {
+        theme = "Ark Tokyo Night";
+        buffer_font_family = "JetBrainsMono Nerd Font Mono";
+        buffer_font_size = 14.0;
+        ui_font_family = "JetBrainsMono Nerd Font";
+        ui_font_size = 14.0;
+        terminal = {
+          font_family = "JetBrainsMono Nerd Font Mono";
+          font_size = 14.0;
+        };
+      }
+      // lib.optionalAttrs (builtins.pathExists ./configs/zed/settings.json) (
+        lib.importJSON ./configs/zed/settings.json
+      );
   };
 
   # ══ Hyprland и fastfetch: файлы ═════════════════════════════════════════════
@@ -867,6 +878,16 @@ in
       source = ./configs/bin/wallpaper-apply;
       executable = true;
     };
+  }
+  // lib.optionalAttrs (builtins.pathExists ./configs/bin/set-theme) {
+    ".local/bin/set-theme" = {
+      source = ./configs/bin/set-theme;
+      executable = true;
+    };
+  };
+  programs.yazi.initLua = lib.mkIf (builtins.pathExists ./configs/yazi/init.lua) ./configs/yazi/init.lua;
+  programs.yazi.flavors = lib.mkIf (builtins.pathExists ./configs/yazi/flavors/ark.yazi) {
+    ark = ./configs/yazi/flavors/ark.yazi;
   };
 
   xdg.configFile =
@@ -934,9 +955,30 @@ in
     // lib.optionalAttrs (builtins.pathExists ./configs/fish/functions/fish_prompt.fish) {
       "fish/functions/fish_prompt.fish".source = ./configs/fish/functions/fish_prompt.fish;
     }
-    // lib.optionalAttrs (builtins.pathExists ./configs/fish/conf.d/ark-theme.fish) {
-      "fish/conf.d/ark-theme.fish".source = ./configs/fish/conf.d/ark-theme.fish;
+    // lib.optionalAttrs (builtins.pathExists ./configs/zed/themes/ark-dracula.json) {
+      "zed/themes/ark-dracula.json".source = ./configs/zed/themes/ark-dracula.json;
     };
+
+  # ══ Файлы, которые переписывает set-theme ═══════════════════════════════════
+  # В store их линковать нельзя: set-theme обновляет их в рантайме, а симлинк
+  # read-only. Поэтому копируем один раз при активации, и только если файла нет.
+  home.activation.arkThemeQuickshell = lib.mkIf (builtins.pathExists ./configs/quickshell/theme.json) (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run mkdir -p "$HOME/.config/quickshell"
+      if [ ! -e "$HOME/.config/quickshell/theme.json" ]; then
+        run cp -f ${./configs/quickshell/theme.json} "$HOME/.config/quickshell/theme.json"
+      fi
+    ''
+  );
+
+  home.activation.arkThemeFish = lib.mkIf (builtins.pathExists ./configs/fish/conf.d/ark-theme.fish) (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run mkdir -p "$HOME/.config/fish/conf.d"
+      if [ ! -e "$HOME/.config/fish/conf.d/ark-theme.fish" ]; then
+        run cp -f ${./configs/fish/conf.d/ark-theme.fish} "$HOME/.config/fish/conf.d/ark-theme.fish"
+      fi
+    ''
+  );
 }
 NIXHOME
 ok "home.nix"
