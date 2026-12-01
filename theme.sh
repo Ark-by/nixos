@@ -44,6 +44,7 @@ install -d -m 0755 /etc/nixos/configs/hypr /etc/nixos/configs/fastfetch
 install -d -m 0755 /etc/nixos/configs/yazi/plugins/smart-enter.yazi
 install -d -m 0755 /etc/nixos/configs/bin
 install -m 0644 "$SRC/flake.nix"                       /etc/nixos/flake.nix
+install -m 0644 "$SRC/hypr-stack.nix"                  /etc/nixos/hypr-stack.nix
 install -m 0644 "$SRC/home.nix"                        /etc/nixos/home.nix
 install -m 0644 "$SRC/configs/fastfetch.jsonc"         /etc/nixos/configs/fastfetch.jsonc
 install -m 0644 "$SRC/configs/hypr/hyprland.lua"       /etc/nixos/configs/hypr/hyprland.lua
@@ -94,7 +95,12 @@ for d in quickshell fish; do
     ok "configs/$d"
   fi
 done
-ok "flake.nix, home.nix, configs/hypr/*, configs/fastfetch.jsonc, yazi smart-enter, idle-скрипты"
+ok "flake.nix, hypr-stack.nix, home.nix, configs/hypr/*, configs/fastfetch.jsonc, yazi smart-enter, idle-скрипты"
+
+# flake ссылается на эти файлы — без них сборка падает «path ... does not exist»
+for f in system.nix hypr-stack.nix home.nix flake.nix; do
+  [ -f "/etc/nixos/$f" ] || die "после раскладки нет /etc/nixos/$f"
+done
 
 # Если /etc/nixos — симлинк в домашнюю папку (см. README), возвращаем владельца,
 # чтобы конфиги можно было править из yazi/zed без sudo.
