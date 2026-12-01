@@ -56,6 +56,33 @@ install -m 0755 "$SRC/configs/bin/hypr-idle-restore"   /etc/nixos/configs/bin/hy
 install -m 0755 "$SRC/configs/bin/wallpaper-pick"      /etc/nixos/configs/bin/wallpaper-pick
 install -m 0755 "$SRC/configs/bin/shortcuts"           /etc/nixos/configs/bin/shortcuts
 install -m 0755 "$SRC/configs/bin/wallpaper-apply"     /etc/nixos/configs/bin/wallpaper-apply
+
+# то, что приехало из arch/links (может отсутствовать — тогда пропускаем)
+install -d -m 0755 /etc/nixos/configs/zed/themes /etc/nixos/configs/yazi/flavors /etc/nixos/configs/firefox
+if [ -f "$SRC/configs/bin/set-theme" ]; then
+  install -m 0755 "$SRC/configs/bin/set-theme" /etc/nixos/configs/bin/set-theme
+  ok "set-theme"
+fi
+if [ -f "$SRC/configs/zed/settings.json" ]; then
+  install -m 0644 "$SRC/configs/zed/settings.json" /etc/nixos/configs/zed/settings.json
+  ok "zed/settings.json"
+fi
+if [ -d "$SRC/configs/zed/themes" ]; then
+  cp -a "$SRC/configs/zed/themes/." /etc/nixos/configs/zed/themes/
+  ok "zed/themes"
+fi
+if [ -f "$SRC/configs/yazi/init.lua" ]; then
+  install -m 0644 "$SRC/configs/yazi/init.lua" /etc/nixos/configs/yazi/init.lua
+  ok "yazi/init.lua"
+fi
+if [ -d "$SRC/configs/yazi/flavors" ]; then
+  cp -a "$SRC/configs/yazi/flavors/." /etc/nixos/configs/yazi/flavors/
+  ok "yazi/flavors"
+fi
+if [ -f "$SRC/configs/firefox/policies.json" ]; then
+  install -m 0644 "$SRC/configs/firefox/policies.json" /etc/nixos/configs/firefox/policies.json
+  ok "firefox/policies.json"
+fi
 sed -i "s/@USERNAME@/${U}/g" /etc/nixos/flake.nix
 grep -q "@USERNAME@" /etc/nixos/flake.nix && die "не подставилось имя пользователя"
 
