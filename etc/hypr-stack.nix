@@ -128,9 +128,30 @@ in
     pulse.enable = lib.mkDefault true;
   };
 
-  # ══ Порталы: файловые диалоги, скриншоты, screen-share для RustDesk ═════════
-  # portal-hyprland добавляет сам модуль Hyprland, gtk — для Firefox/GTK-приложений.
-  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  # ══ Порталы ═════════════════════════════════════════════════════════════════
+  # Конфиг из Arch (links): общий дефолт — gtk, а ScreenCast/RemoteDesktop
+  # отдаём luminous. xdg-desktop-portal-hyprland модуль Hyprland добавляет сам,
+  # поэтому здесь его нет (иначе дубль в extraPortals).
+  xdg.portal = {
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-gtk
+      xdg-desktop-portal-luminous
+    ];
+
+    config = {
+      common.default = [ "gtk" ];
+
+      hyprland = {
+        default = [
+          "hyprland"
+          "gtk"
+        ];
+
+        "org.freedesktop.impl.portal.ScreenCast" = [ "luminous" ];
+        "org.freedesktop.impl.portal.RemoteDesktop" = [ "luminous" ];
+      };
+    };
+  };
 
   # ══ Оболочка по умолчанию ═══════════════════════════════════════════════════
   # users.defaultUserShell НЕ трогаем: он уже определён (модуль shell'а или

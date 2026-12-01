@@ -310,9 +310,30 @@ in
     pulse.enable = lib.mkDefault true;
   };
 
-  # ══ Порталы: файловые диалоги, скриншоты, screen-share для RustDesk ═════════
-  # portal-hyprland добавляет сам модуль Hyprland, gtk — для Firefox/GTK-приложений.
-  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  # ══ Порталы ═════════════════════════════════════════════════════════════════
+  # Конфиг из Arch (links): общий дефолт — gtk, а ScreenCast/RemoteDesktop
+  # отдаём luminous. xdg-desktop-portal-hyprland модуль Hyprland добавляет сам,
+  # поэтому здесь его нет (иначе дубль в extraPortals).
+  xdg.portal = {
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-gtk
+      xdg-desktop-portal-luminous
+    ];
+
+    config = {
+      common.default = [ "gtk" ];
+
+      hyprland = {
+        default = [
+          "hyprland"
+          "gtk"
+        ];
+
+        "org.freedesktop.impl.portal.ScreenCast" = [ "luminous" ];
+        "org.freedesktop.impl.portal.RemoteDesktop" = [ "luminous" ];
+      };
+    };
+  };
 
   # ══ Оболочка по умолчанию ═══════════════════════════════════════════════════
   # users.defaultUserShell НЕ трогаем: он уже определён (модуль shell'а или
@@ -486,6 +507,18 @@ in
     # userSettings.theme = "Base16 …" и шрифты — это конфликтует с нашей темой
     # Ark Tokyo Night. Цель выключаем, тему подключаем файлом.
     targets.zed.enable = false;
+
+    # Как в arch/links: цвета kitty/fish/yazi/rofi/btop переписывает set-theme
+    # в рантайме. Если эти цели Stylix оставить, файлы будут симлинками в
+    # /nix/store и set-theme не сможет их менять. Поэтому — выключаем.
+    # Шрифты, GTK/Qt, курсор и иконки по-прежнему от Stylix.
+    targets = {
+      kitty.enable = false;
+      fish.enable = false;
+      yazi.enable = false;
+      rofi.enable = false;
+      btop.enable = false;
+    };
   };
 
   # ══ kitty ═══════════════════════════════════════════════════════════════════
@@ -502,6 +535,8 @@ in
       "ctrl+v" = "paste_from_clipboard";
     };
     shellIntegration.enableFishIntegration = true;
+    # цвета пишет set-theme в kitty/theme.conf (как на Arch)
+    extraConfig = "include theme.conf";
   };
 
   # ══ fish ════════════════════════════════════════════════════════════════════
@@ -889,7 +924,11 @@ in
         lib.nameValuePair "quickshell/${name}" {
           source = ./configs/quickshell + "/${name}";
         }
-      ) (lib.filterAttrs (_: type: type == "regular") (builtins.readDir ./configs/quickshell))
+      ) (
+        lib.filterAttrs (
+          name: type: type == "regular" && name != "theme.json" && name != "settings.json" && name != "wallpaper.txt"
+        ) (builtins.readDir ./configs/quickshell)
+      )
     )
     # fish: свой промпт и тема (вместо starship)
     // lib.optionalAttrs (builtins.pathExists ./configs/fish/functions/fish_prompt.fish) {
