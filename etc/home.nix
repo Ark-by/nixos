@@ -407,26 +407,11 @@ in
   };
 
   # ══ Zed ═════════════════════════════════════════════════════════════════════
-  # Настройки берём из config/zed/settings.json (ветка links), если файл скопирован;
-  # иначе остаются дефолты ниже. Тема — файл ark-tokyonight.json из configs/zed/themes.
-  programs.zed-editor = {
-    enable = true;
-    userSettings =
-      {
-        theme = "Ark Tokyo Night";
-        buffer_font_family = "JetBrainsMono Nerd Font Mono";
-        buffer_font_size = 14.0;
-        ui_font_family = "JetBrainsMono Nerd Font";
-        ui_font_size = 14.0;
-        terminal = {
-          font_family = "JetBrainsMono Nerd Font Mono";
-          font_size = 14.0;
-        };
-      }
-      // lib.optionalAttrs (builtins.pathExists ./configs/zed/settings.json) (
-        lib.importJSON ./configs/zed/settings.json
-      );
-  };
+  # ══ Zed ═════════════════════════════════════════════════════════════════════
+  # Модуль home-manager НЕ включаем: config/zed/settings.json из links — это
+  # JSONC с комментариями, а programs.zed-editor.userSettings требует строгий
+  # JSON (importJSON падает). Линкуем файл как есть — Zed читает JSONC сам.
+  programs.zed-editor.enable = false;
 
   # ══ Hyprland и fastfetch: файлы ═════════════════════════════════════════════
   # Hyprland 0.55+ читает ~/.config/hypr/hyprland.lua и перечитывает его при
@@ -523,6 +508,10 @@ in
     # схемы и шаблоны для set-theme: он читает ~/.config/themes/<name>.json
     // lib.optionalAttrs (builtins.pathExists ./configs/themes) {
       "themes".source = ./configs/themes;
+    }
+    # Zed settings.json из links — JSONC, поэтому линкуем файл, а не userSettings
+    // lib.optionalAttrs (builtins.pathExists ./configs/zed/settings.json) {
+      "zed/settings.json".source = ./configs/zed/settings.json;
     };
 
   # ══ Тема-файлы, которые переписывает set-theme ══════════════════════════════
