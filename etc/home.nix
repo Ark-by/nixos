@@ -146,7 +146,9 @@ in
   # и базовый CSS). Наш style дописывается через mkAfter — поэтому идёт
   # последним и может переопределять геометрию, используя те же переменные.
   programs.waybar = {
-    enable = true;
+    # Бар теперь quickshell (см. блок ниже). Waybar оставлен в конфиге, но
+    # выключен — так проще вернуться, если QML-бар не заведётся.
+    enable = false;
     # НЕ через systemd: юнит подключается к graphical-session.target, которого
     # нет, если сессия запущена без uwsm. Стартуем из hyprland.lua.
     systemd.enable = false;
@@ -482,5 +484,23 @@ in
     }
     // lib.optionalAttrs (builtins.pathExists ./configs/zed/themes/ark-tokyonight.json) {
       "zed/themes/ark-tokyonight.json".source = ./configs/zed/themes/ark-tokyonight.json;
+    }
+    # ══ quickshell (бар из arch/links) ═══════════════════════════════════════
+    # Линкуем отдельные файлы, а не каталог: SettingsStore.qml пишет настройки
+    # в ~/.config/quickshell/settings.json, а симлинк на каталог был бы read-only.
+    // lib.optionalAttrs (builtins.pathExists ./configs/quickshell) (
+      lib.mapAttrs' (
+        name: _:
+        lib.nameValuePair "quickshell/${name}" {
+          source = ./configs/quickshell + "/${name}";
+        }
+      ) (lib.filterAttrs (_: type: type == "regular") (builtins.readDir ./configs/quickshell))
+    )
+    # fish: свой промпт и тема (вместо starship)
+    // lib.optionalAttrs (builtins.pathExists ./configs/fish/functions/fish_prompt.fish) {
+      "fish/functions/fish_prompt.fish".source = ./configs/fish/functions/fish_prompt.fish;
+    }
+    // lib.optionalAttrs (builtins.pathExists ./configs/fish/conf.d/ark-theme.fish) {
+      "fish/conf.d/ark-theme.fish".source = ./configs/fish/conf.d/ark-theme.fish;
     };
 }

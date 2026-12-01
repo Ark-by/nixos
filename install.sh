@@ -375,6 +375,9 @@ in
     rofi
     btop
 
+    # бар из arch/links (QML)
+    quickshell
+
     # обои: swaybg проще и надёжнее hyprpaper (нет конфига и IPC)
     swaybg
   ];
@@ -538,7 +541,9 @@ in
   # и базовый CSS). Наш style дописывается через mkAfter — поэтому идёт
   # последним и может переопределять геометрию, используя те же переменные.
   programs.waybar = {
-    enable = true;
+    # Бар теперь quickshell (см. блок ниже). Waybar оставлен в конфиге, но
+    # выключен — так проще вернуться, если QML-бар не заведётся.
+    enable = false;
     # НЕ через systemd: юнит подключается к graphical-session.target, которого
     # нет, если сессия запущена без uwsm. Стартуем из hyprland.lua.
     systemd.enable = false;
@@ -874,6 +879,24 @@ in
     }
     // lib.optionalAttrs (builtins.pathExists ./configs/zed/themes/ark-tokyonight.json) {
       "zed/themes/ark-tokyonight.json".source = ./configs/zed/themes/ark-tokyonight.json;
+    }
+    # ══ quickshell (бар из arch/links) ═══════════════════════════════════════
+    # Линкуем отдельные файлы, а не каталог: SettingsStore.qml пишет настройки
+    # в ~/.config/quickshell/settings.json, а симлинк на каталог был бы read-only.
+    // lib.optionalAttrs (builtins.pathExists ./configs/quickshell) (
+      lib.mapAttrs' (
+        name: _:
+        lib.nameValuePair "quickshell/${name}" {
+          source = ./configs/quickshell + "/${name}";
+        }
+      ) (lib.filterAttrs (_: type: type == "regular") (builtins.readDir ./configs/quickshell))
+    )
+    # fish: свой промпт и тема (вместо starship)
+    // lib.optionalAttrs (builtins.pathExists ./configs/fish/functions/fish_prompt.fish) {
+      "fish/functions/fish_prompt.fish".source = ./configs/fish/functions/fish_prompt.fish;
+    }
+    // lib.optionalAttrs (builtins.pathExists ./configs/fish/conf.d/ark-theme.fish) {
+      "fish/conf.d/ark-theme.fish".source = ./configs/fish/conf.d/ark-theme.fish;
     };
 }
 NIXHOME
@@ -918,11 +941,9 @@ local browser     = "firefox"
 ---- AUTOSTART ----
 -------------------
 
--- Демоны рабочего стола. Запускаем из Hyprland, а не через systemd-юнит
--- waybar: юнит висит на graphical-session.target, которого может не быть,
--- если сессия поднята без uwsm. swaybg держит обои из ~/Pictures/Wallpapers.
+-- Демоны рабочего стола. Бар — quickshell (`qs`), обои — swaybg.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("qs")
     hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/wallpaper-apply")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprpolkitagent")
@@ -1149,12 +1170,13 @@ bind(mainMod .. " + B", hl.dsp.exec_cmd(browser),     "Приложения: Б�
 bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), "Приложения: Файловый менеджер")
 bind(mainMod .. " + S", hl.dsp.exec_cmd("zeditor"),   "Приложения: Zed")
 
--- Меню (rofi + скрипты из ~/.local/bin; путь через $HOME, чтобы не зависеть от PATH)
-local home = os.getenv("HOME")
-bind(mainMod .. " + R", hl.dsp.exec_cmd("rofi -show drun"),                     "Меню: Приложения")
-bind(mainMod .. " + W", hl.dsp.exec_cmd(home .. "/.local/bin/wallpaper-pick"),  "Меню: Обои")
-bind(mainMod .. " + A", hl.dsp.exec_cmd(home .. "/.local/bin/shortcuts"),       "Меню: Горячие клавиши")
-bind(mainMod .. " + I", hl.dsp.exec_cmd("kitty -e btop"),                       "Меню: Монитор ресурсов")
+-- Меню панели quickshell (как на Arch)
+bind(mainMod .. " + R", hl.dsp.exec_cmd("qs ipc call ui launcher"),   "Меню панели: Меню приложений")
+bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call ui wallpapers"), "Меню панели: Выбор обоев")
+bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call ui themes"),     "Меню панели: Смена темы")
+bind(mainMod .. " + Z", hl.dsp.exec_cmd("qs ipc call ui services"),   "Меню панели: Обход блокировок")
+bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call ui monitor"),    "Меню панели: Монитор ресурсов")
+bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call ui shortcuts"),  "Меню панели: Эта справка")
 
 -- Свободны: SUPER+T (смена темы — пока требует nixos-rebuild) и
 -- SUPER+Z (на Arch это был обход блокировок, сервиса в NixOS нет).

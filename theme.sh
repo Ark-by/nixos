@@ -58,6 +58,15 @@ install -m 0755 "$SRC/configs/bin/shortcuts"           /etc/nixos/configs/bin/sh
 install -m 0755 "$SRC/configs/bin/wallpaper-apply"     /etc/nixos/configs/bin/wallpaper-apply
 sed -i "s/@USERNAME@/${U}/g" /etc/nixos/flake.nix
 grep -q "@USERNAME@" /etc/nixos/flake.nix && die "не подставилось имя пользователя"
+
+# каталоги, скопированные из arch/links (quickshell, fish), кладём целиком
+for d in quickshell fish; do
+  if [ -d "$SRC/configs/$d" ]; then
+    rm -rf "/etc/nixos/configs/$d"
+    cp -a "$SRC/configs/$d" "/etc/nixos/configs/$d"
+    ok "configs/$d"
+  fi
+done
 ok "flake.nix, home.nix, configs/hypr/*, configs/fastfetch.jsonc, yazi smart-enter, idle-скрипты"
 
 # Если /etc/nixos — симлинк в домашнюю папку (см. README), возвращаем владельца,

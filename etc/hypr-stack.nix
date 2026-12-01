@@ -193,6 +193,9 @@ in
     rofi
     btop
 
+    # бар из arch/links (QML)
+    quickshell
+
     # обои: swaybg проще и надёжнее hyprpaper (нет конфига и IPC)
     swaybg
   ];

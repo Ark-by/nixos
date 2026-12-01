@@ -29,12 +29,13 @@ bind(mainMod .. " + B", hl.dsp.exec_cmd(browser),     "Приложения: Б�
 bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), "Приложения: Файловый менеджер")
 bind(mainMod .. " + S", hl.dsp.exec_cmd("zeditor"),   "Приложения: Zed")
 
--- Меню (rofi + скрипты из ~/.local/bin; путь через $HOME, чтобы не зависеть от PATH)
-local home = os.getenv("HOME")
-bind(mainMod .. " + R", hl.dsp.exec_cmd("rofi -show drun"),                     "Меню: Приложения")
-bind(mainMod .. " + W", hl.dsp.exec_cmd(home .. "/.local/bin/wallpaper-pick"),  "Меню: Обои")
-bind(mainMod .. " + A", hl.dsp.exec_cmd(home .. "/.local/bin/shortcuts"),       "Меню: Горячие клавиши")
-bind(mainMod .. " + I", hl.dsp.exec_cmd("kitty -e btop"),                       "Меню: Монитор ресурсов")
+-- Меню панели quickshell (как на Arch)
+bind(mainMod .. " + R", hl.dsp.exec_cmd("qs ipc call ui launcher"),   "Меню панели: Меню приложений")
+bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call ui wallpapers"), "Меню панели: Выбор обоев")
+bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call ui themes"),     "Меню панели: Смена темы")
+bind(mainMod .. " + Z", hl.dsp.exec_cmd("qs ipc call ui services"),   "Меню панели: Обход блокировок")
+bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call ui monitor"),    "Меню панели: Монитор ресурсов")
+bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call ui shortcuts"),  "Меню панели: Эта справка")
 
 -- Свободны: SUPER+T (смена темы — пока требует nixos-rebuild) и
 -- SUPER+Z (на Arch это был обход блокировок, сервиса в NixOS нет).
