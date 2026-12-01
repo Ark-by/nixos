@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+# set-theme — одна палитра из ~/.config/themes/<name>.json на все компоненты:
+#   quickshell, kitty, fish, hyprland, yazi, zed (+ fastfetch через ANSI)
+#
+# Шаблоны: ~/.config/themes/templates/{flavor.toml.tpl,tmtheme.xml.tpl,
+#          zed-theme.json.tpl,fish.theme.fish.tpl}
+# Переменные: ZED_ALPHA (по умолчанию cc = 80%), YAZI_FLAVOR (по умолчанию ark),
+#             MICRO_SCHEME (по умолчанию ark)
+set -euo pipefail
+
+name="${1:-}"
+[[ -n "$name" ]] || { echo "usage: set-theme <name>" >&2; exit 2; }
+
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+themes="$cfg/themes"
+tpl="$themes/templates"
+src="$themes/${name%.json}.json"
+
+die() { echo "set-theme: $*" >&2; exit 1; }
+
+[[ -f "$src" ]] || die "нет темы: $src"
+command -v jq >/dev/null || die "нужен jq"
+jq -e . "$src" >/dev/null || die "битый JSON: $src"
+
+get() { jq -r "$1" "$P_SRC"; }
+opt() { jq -r --arg k "$1" '.[$k] // empty' "$P_SRC"; }
+ansi(){ jq -r ".ansi[$1]" "$P_SRC"; }
+pick(){ if [[ -n "$1" ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+MICRO_SCHEME="${MICRO_SCHEME:-ark}"
+YAZI_FLAVOR="${YAZI_FLAVOR:-ark}"
+ZED_ALPHA="${ZED_ALPHA:-cc}"
+
+load_palette() {
+  P_SRC="$1"
+  BG=$(get '.bg'); SURFACE=$(get '.surface'); FG=$(get '.fg')
+  ACCENT=$(get '.accent'); MUTED=$(get '.muted')
+  TITLE=$(pick "$(opt name)" "$(basename "$P_SRC" .json)")
+  # тёплый жёлтый только для Zed (комментарии + номер активной строки)
+  ZED_COMMENT=$(pick "$(opt zed_comment)" "#f5c867")
+  INFO_ACCENT=$(pick "$(opt info_accent)" "#0da0ba")
+
+  A=()
+  local i
+  for i in $(seq 0 15); do A[$i]=$(ansi "$i"); done
+
+  ORANGE=$(pick      "$(opt orange)"      "${A[11]}")
+  TEAL=$(pick        "$(opt teal)"        "${A[6]}")
+  TYPE=$(pick        "$(opt type)"        "$TEAL")
+  OPERATOR=$(pick    "$(opt operator)"    "$TEAL")
+  CYAN_DARK=$(pick   "$(opt cyan_dark)"   "${A[6]}")
+  BORDER_DARK=$(pick "$(opt border_dark)" "${A[0]}")
+  HIGHLIGHT=$(pick   "$(opt highlight)"   "${A[8]}")
+  ELEVATED=$(pick    "$(opt elevated)"    "$BG")
+  BG2=$(pick         "$(opt bg2)"         "$SURFACE")
+  BG3=$(pick         "$(opt bg3)"         "$SURFACE")
+  MUTED2=$(pick      "$(opt muted2)"      "$MUTED")
+  CURSOR=$(pick      "$(opt cursor)"       "$ACCENT")
+  SEL_BG=$(pick      "$(opt selection)"    "$ACCENT")
+  SEL_FG=$(pick      "$(opt selection_fg)" "$BG")
+  # прозрачность Zed (как в ветке links: #1a1b26cc)
+  ZED_BG="${BG}${ZED_ALPHA}"
+  # hex без # — формат hyprlock/hyprlogin
+  BG8=${BG#\#}; SURFACE8=${SURFACE#\#}; FG8=${FG#\#}; MUTED8=${MUTED#\#}
+  ACCENT8=${ACCENT#\#}
+  PURPLE8=$(printf '%s' "${A[5]}" | tr -d '#')
+  GREEN8=$(printf '%s' "${A[2]}" | tr -d '#')
+  RED8=$(printf '%s' "${A[1]}" | tr -d '#')
+  CYAN8=$(printf '%s' "${A[6]}" | tr -d '#')
+}
+
+render() {
+  local tplfile="$1" dest="$2"
+  if [[ ! -f "$tplfile" ]]; then
+    echo "set-theme: нет шаблона $tplfile (пропуск)" >&2
+    return 0
+  fi
+  local args=(
+    -e "s|@TITLE@|$TITLE|g"
+    -e "s|@ZED_BG@|$ZED_BG|g"
+    -e "s|@ZED_COMMENT@|$ZED_COMMENT|g"
+    -e "s|@INFO_ACCENT@|$INFO_ACCENT|g"
+    -e "s|@BG@|$BG|g"
+    -e "s|@SURFACE@|$SURFACE|g"
+    -e "s|@FG@|$FG|g"
+    -e "s|@ACCENT@|$ACCENT|g"
+    -e "s|@MUTED@|$MUTED|g"
+    -e "s|@MUTED2@|$MUTED2|g"
+    -e "s|@ORANGE@|$ORANGE|g"
+    -e "s|@TEAL@|$TEAL|g"
+    -e "s|@TYPE@|$TYPE|g"
+    -e "s|@CYAN_DARK@|$CYAN_DARK|g"
+    -e "s|@OPERATOR@|$OPERATOR|g"
+    -e "s|@BORDER_DARK@|$BORDER_DARK|g"
+    -e "s|@HIGHLIGHT@|$HIGHLIGHT|g"
+    -e "s|@ELEVATED@|$ELEVATED|g"
+    -e "s|@BG2@|$BG2|g"
+    -e "s|@BG3@|$BG3|g"
+    -e "s|@BG8@|$BG8|g"
+    -e "s|@SURFACE8@|$SURFACE8|g"
+    -e "s|@FG8@|$FG8|g"
+    -e "s|@MUTED8@|$MUTED8|g"
+    -e "s|@ACCENT8@|$ACCENT8|g"
+    -e "s|@PURPLE8@|$PURPLE8|g"
+    -e "s|@GREEN8@|$GREEN8|g"
+    -e "s|@RED8@|$RED8|g"
+    -e "s|@CYAN8@|$CYAN8|g"
+  )
+  local i
+  for i in $(seq 0 15); do args+=(-e "s|@ANSI$i@|${A[$i]}|g"); done
+  mkdir -p "$(dirname "$dest")"
+  sed "${args[@]}" "$tplfile" > "$dest"
+}
+
+load_palette "$src"
+
+# ---------- 1. Quickshell (следит за файлом, перезапуск не нужен) ----------
+mkdir -p "$cfg/quickshell"
+cp "$src" "$cfg/quickshell/theme.json"
+
+# ---------- 2. kitty (перечитывает конфиг по SIGUSR1) ----------
+mkdir -p "$cfg/kitty"
+{
+  printf 'background %s\n' "$BG"
+  printf 'foreground %s\n' "$FG"
+  printf 'cursor %s\n' "$CURSOR"
+  printf 'selection_background %s\n' "$SEL_BG"
+  printf 'selection_foreground %s\n' "$SEL_FG"
+  local_i=0
+  for local_i in $(seq 0 15); do printf 'color%d %s\n' "$local_i" "${A[$local_i]}"; done
+} > "$cfg/kitty/theme.conf"
+command -v pkill >/dev/null 2>&1 && pkill -USR1 kitty 2>/dev/null || true
+
+# ---------- 3. fish: цвета в conf.d (применяются в новых сессиях) ----------
+mkdir -p "$cfg/fish/conf.d"
+render "$tpl/fish.theme.fish.tpl" "$cfg/fish/conf.d/ark-theme.fish"
+
+# ---------- 4. Hyprland (live, благодаря dofile в hyprland.lua) ----------
+mkdir -p "$cfg/hypr"
+a="${ACCENT#\#}"; m="${MUTED#\#}"
+cat > "$cfg/hypr/colors.lua" <<EOF
+return {
+  active = "rgba(${a}ff)",
+  inactive = "rgba(${m}aa)",
+}
+EOF
+command -v hyprctl >/dev/null 2>&1 && hyprctl reload >/dev/null 2>&1 || true
+
+# ---------- 5. yazi (флейвор + tmTheme + указатель в theme.toml) ----------
+mkdir -p "$cfg/yazi/flavors/$YAZI_FLAVOR.yazi"
+render "$tpl/flavor.toml.tpl"  "$cfg/yazi/flavors/$YAZI_FLAVOR.yazi/flavor.toml"
+render "$tpl/tmtheme.xml.tpl"  "$cfg/yazi/flavors/$YAZI_FLAVOR.yazi/tmtheme.xml"
+
+yazi_theme="$cfg/yazi/theme.toml"
+mkdir -p "$(dirname "$yazi_theme")"
+if [[ -f "$yazi_theme" ]] && grep -q '^\[flavor\]' "$yazi_theme"; then
+  if grep -qE '^use[[:space:]]*=' "$yazi_theme"; then
+    sed -i --follow-symlinks -E "s|^use[[:space:]]*=.*|use = \"$YAZI_FLAVOR\"|" "$yazi_theme"
+  else
+    sed -i --follow-symlinks "/^\[flavor\]/a use = \"$YAZI_FLAVOR\"" "$yazi_theme"
+  fi
+  if grep -qE '^dark[[:space:]]*=' "$yazi_theme"; then
+    sed -i --follow-symlinks -E "s|^dark[[:space:]]*=.*|dark = \"$YAZI_FLAVOR\"|" "$yazi_theme"
+  else
+    sed -i --follow-symlinks "/^\[flavor\]/a dark = \"$YAZI_FLAVOR\"" "$yazi_theme"
+  fi
+else
+  printf '\n[flavor]\nuse = "%s"\ndark = "%s"\n' "$YAZI_FLAVOR" "$YAZI_FLAVOR" >> "$yazi_theme"
+fi
+
+# ---------- 5.5 hyprlogin (экран входа) ----------
+hyprlogin_stage="$cfg/hyprlogin/hyprlogin.conf"
+render "$tpl/hyprlogin.conf.tpl" "$hyprlogin_stage"
+if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+  install -Dm644 "$hyprlogin_stage" /etc/hyprlogin/hyprlogin.conf
+  echo "  hyprlogin  — установлен в /etc/hyprlogin"
+else
+  echo "  hyprlogin  — обновлён $hyprlogin_stage"
+  echo "               применить: sudo install -Dm644 $hyprlogin_stage /etc/hyprlogin/hyprlogin.conf"
+  if [[ -f "$cfg/hyprlogin/autoapply" ]] && command -v pkexec >/dev/null 2>&1; then
+    if pkexec install -Dm644 "$hyprlogin_stage" /etc/hyprlogin/hyprlogin.conf; then
+      echo "               применено автоматически (pkexec)"
+    else
+      echo "               pkexec отменён — выполни команду вручную"
+    fi
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "set-theme" -u low "hyprlogin: тема обновлена" \
+      "Экран входа применится после: sudo install -Dm644 $hyprlogin_stage /etc/hyprlogin/hyprlogin.conf"
+  fi
+fi
+
+# ---------- 6. Micro: активная схема из палитры ----------
+mkdir -p "$cfg/micro/colorschemes"
+render "$tpl/micro.micro.tpl" "$cfg/micro/colorschemes/$MICRO_SCHEME.micro"
+
+# ---------- 7. Zed: одна тема «Ark <палитра>» + выбор в settings ----------
+zed_dir="$cfg/zed/themes"
+mkdir -p "$zed_dir"
+base="$(basename "$src" .json)"
+zed_file="$zed_dir/ark-$base.json"
+render "$tpl/zed-theme.json.tpl" "$zed_file"
+
+zed_name="Ark $TITLE"
+zed_settings="$cfg/zed/settings.json"
+mkdir -p "$(dirname "$zed_settings")"
+if [[ -f "$zed_settings" ]] && grep -qE '"theme"[[:space:]]*:' "$zed_settings"; then
+  sed -i --follow-symlinks -E "s|(\"theme\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")|\1${zed_name}\2|" "$zed_settings"
+elif [[ -f "$zed_settings" ]]; then
+  tmp="$(mktemp)"
+  awk -v t="$zed_name" '{ print } !done && /\{/ { printf "  \"theme\": \"%s\",\n", t; done=1 }' "$zed_settings" > "$tmp"
+  cat -- "$tmp" > "$zed_settings"
+  rm -f -- "$tmp"
+else
+  printf '{\n  "theme": "%s"\n}\n' "$zed_name" > "$zed_settings"
+fi
+
+echo "Тема применена: $TITLE"
+echo "  quickshell  — live (theme.json)"
+echo "  kitty       — live (SIGUSR1)"
+echo "  fish        — новые сессии (conf.d/ark-theme.fish)"
+echo "  hyprland    — live (hyprctl reload)"
+echo "  yazi        — перезапусти yazi (flavor ark)"
+echo "  zed         — live (\"$zed_name\")"
+echo "  micro       — перезапусти micro (:reload)"
+echo "  fastfetch   — через ANSI, само"

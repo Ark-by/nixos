@@ -1,0 +1,292 @@
+# vim:fileencoding=utf-8:foldmethod=marker
+#
+# Цвета согласованы с темой Zed (config/zed/themes/ark-*.json):
+#   UI-текст      -> ACCENT          (text.accent)
+#   выделение     -> MUTED           (element.selected)
+#   поверхность   -> SURFACE         (tab.active_background)
+#   строки        -> ANSI2           (syntax.string)
+#   ключевые слова-> ANSI5           (syntax.keyword)
+#   числа         -> ORANGE          (syntax.number)
+#   операторы     -> OPERATOR        (syntax.operator)
+#   ошибки        -> ANSI1           (syntax.tag)
+#
+# Секции app.overall, indicator.padding, icon — намеренно не заданы:
+#   app.overall перекрасил бы фон терминала и убил прозрачность,
+#   indicator.padding — символы, icon — цвета Nerd Font.
+
+# : Manager {{{
+
+[mgr]
+cwd = { fg = "#bd93f9" }
+
+# Find
+find_keyword  = { fg = "#282a36", bg = "#f1fa8c", bold = true }
+find_position = { fg = "#ff79c6", bg = "reset", bold = true, italic = true }
+
+# Symlink
+symlink_target = { fg = "#7a86b8", italic = true }
+
+# Marker
+marker_copied   = { fg = "#282a36", bg = "#50fa7b" }
+marker_cut      = { fg = "#282a36", bg = "#ff5555" }
+marker_marked   = { fg = "#282a36", bg = "#8be9fd" }
+marker_selected = { fg = "#282a36", bg = "#f1fa8c" }
+marker_symbol   = "│"
+
+# Count
+count_copied   = { fg = "#282a36", bg = "#50fa7b" }
+count_cut      = { fg = "#282a36", bg = "#ff5555" }
+count_selected = { fg = "#282a36", bg = "#f1fa8c" }
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "#6272a4" }
+
+# : }}}
+
+
+# : Tabs {{{
+
+[tabs]
+active   = { fg = "#f8f8f2", bg = "#44475a", bold = true }
+inactive = { fg = "#6272a4", bg = "reset" }
+
+# Separator
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+# : }}}
+
+
+# : Mode {{{
+
+[mode]
+
+normal_main = { fg = "#282a36", bg = "#bd93f9", bold = true }
+normal_alt  = { fg = "#bd93f9", bg = "#44475a" }
+
+# Select mode
+select_main = { fg = "#282a36", bg = "#50fa7b", bold = true }
+select_alt  = { fg = "#50fa7b", bg = "#44475a" }
+
+# Unset mode
+unset_main = { fg = "#282a36", bg = "#ff79c6", bold = true }
+unset_alt  = { fg = "#ff79c6", bg = "#44475a" }
+
+# : }}}
+
+
+# : Indicator of hovered file {{{
+
+[indicator]
+parent  = { fg = "#282a36", bg = "#bd93f9" }
+current = { fg = "#282a36", bg = "#bd93f9", bold = true }
+preview = { fg = "#282a36", bg = "#bd93f9" }
+
+# : }}}
+
+
+# : Status bar {{{
+
+[status]
+overall   = { fg = "#bd93f9" }
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+# Progress
+progress_label  = { fg = "#282a36", bold = true }
+progress_normal = { fg = "#bd93f9", bg = "#44475a" }
+progress_error  = { fg = "#ff5555", bg = "#44475a" }
+
+# Permissions
+perm_sep   = { fg = "#bd93f9" }
+perm_type  = { fg = "#50fa7b" }
+perm_read  = { fg = "#f1fa8c" }
+perm_write = { fg = "#ff5555" }
+perm_exec  = { fg = "#ff79c6" }
+
+# : }}}
+
+
+# : Which {{{
+
+[which]
+border          = { fg = "#bd93f9" }
+mask            = { bg = "#3c3f52" }
+cand            = { fg = "#50fa7b" }
+rest            = { fg = "#f8f8f2" }
+desc            = { fg = "#7a86b8" }
+separator       = "  "
+separator_style = { fg = "#6272a4" }
+
+# : }}}
+
+
+# : Confirm {{{
+
+[confirm]
+border    = { fg = "#bd93f9" }
+title     = { fg = "#bd93f9", bold = true }
+body      = { fg = "#f8f8f2" }
+list      = { fg = "#f8f8f2" }
+btn_yes   = { fg = "#282a36", bg = "#50fa7b", bold = true }
+btn_no    = { fg = "#ff5555" }
+btn_labels = [ "  [Y]es  ", "  (N)o  " ]
+
+# : }}}
+
+
+# : Pick {{{
+
+[pick]
+border   = { fg = "#bd93f9" }
+active   = { fg = "#bd93f9", bold = true }
+inactive = { fg = "#7a86b8" }
+
+# : }}}
+
+
+# : Input {{{
+
+[input]
+border   = { fg = "#bd93f9" }
+title    = { fg = "#7a86b8" }
+value    = { fg = "#f8f8f2" }
+hint     = { fg = "#6272a4", italic = true }
+selected = { reversed = true }
+
+# : }}}
+
+
+# : Completion {{{
+
+[cmp]
+border   = { fg = "#bd93f9" }
+active   = { fg = "#bd93f9", bold = true }
+inactive = { fg = "#7a86b8" }
+
+# : }}}
+
+
+# : Tasks {{{
+
+[tasks]
+border  = { fg = "#bd93f9" }
+title   = { fg = "#7a86b8" }
+hovered = { fg = "#bd93f9", underline = true }
+
+# : }}}
+
+
+# : Help {{{
+
+[help]
+border  = { fg = "#bd93f9" }
+chord   = { fg = "#50fa7b" }
+action  = { fg = "#f8f8f2" }
+hovered = { reversed = true, bold = true }
+
+# : }}}
+
+
+# : Spotter {{{
+
+[spot]
+border   = { fg = "#bd93f9" }
+title    = { fg = "#bd93f9" }
+tbl_col  = { fg = "#50fa7b" }
+tbl_cell = { fg = "#f8f8f2", bg = "#44475a" }
+
+# : }}}
+
+
+# : Notify {{{
+
+[notify]
+title_info  = { fg = "#8be9fd" }
+title_warn  = { fg = "#f1fa8c" }
+title_error = { fg = "#ff5555" }
+
+# : }}}
+
+
+# : File-specific styles {{{
+
+[filetype]
+
+rules = [
+	# Images — как constant/number в Zed
+	{ mime = "image/*", fg = "#ffb86c" },
+
+	# Media
+	{ mime = "video/*", fg = "#ff5555" },
+	{ mime = "audio/*", fg = "#ff5555" },
+
+	# Archives — как keyword
+	{ mime = "application/zip",             fg = "#ff79c6" },
+	{ mime = "application/x-tar",           fg = "#ff79c6" },
+	{ mime = "application/x-bzip*",         fg = "#ff79c6" },
+	{ mime = "application/x-bzip2",         fg = "#ff79c6" },
+	{ mime = "application/x-7z-compressed", fg = "#ff79c6" },
+	{ mime = "application/x-rar",           fg = "#ff79c6" },
+	{ mime = "application/x-xz",            fg = "#ff79c6" },
+
+	# Documents — как string
+	{ mime = "application/doc",      fg = "#50fa7b" },
+	{ mime = "application/epub+zip", fg = "#50fa7b" },
+	{ mime = "application/pdf",      fg = "#50fa7b" },
+	{ mime = "application/rtf",      fg = "#50fa7b" },
+	{ mime = "application/vnd.*",    fg = "#50fa7b" },
+
+	# Special files
+	{ mime = "*", is = "orphan", fg = "#282a36", bg = "#ff5555", bold = true },
+	{ mime = "application/*exec*", fg = "#ff5555" },
+
+	# Fallback: обычные файлы — как variable/property, каталоги — как function
+	{ url = "*",  fg = "#f8f8f2" },
+	{ url = "*/", fg = "#bd93f9" },
+]
+
+# : }}}
+
+
+# : Icons {{{
+
+# Цвета иконок — из палитры, чтобы папки и спецпапки не оставались дефолтными.
+[icon]
+dirs = [
+	{ name = ".config",     text = "", fg = "#ffb86c" },
+	{ name = ".git",        text = "", fg = "#ff5555" },
+	{ name = ".github",     text = "", fg = "#bd93f9" },
+	{ name = ".npm",        text = "", fg = "#ff5555" },
+	{ name = "Desktop",     text = "", fg = "#8be9fd" },
+	{ name = "Development", text = "", fg = "#50fa7b" },
+	{ name = "Documents",   text = "", fg = "#8be9fd" },
+	{ name = "Downloads",   text = "", fg = "#50fa7b" },
+	{ name = "Library",     text = "", fg = "#f1fa8c" },
+	{ name = "Movies",      text = "", fg = "#ff79c6" },
+	{ name = "Music",       text = "", fg = "#ff79c6" },
+	{ name = "Pictures",    text = "", fg = "#8be9fd" },
+	{ name = "Public",      text = "", fg = "#f8f8f2" },
+	{ name = "Videos",      text = "", fg = "#ff79c6" },
+]
+
+conds = [
+	# Special files
+	{ if = "orphan", text = "", fg = "#ff5555" },
+	{ if = "link",   text = "", fg = "#7a86b8" },
+	{ if = "block",  text = "", fg = "#f1fa8c" },
+	{ if = "char",   text = "", fg = "#f1fa8c" },
+	{ if = "fifo",   text = "", fg = "#f1fa8c" },
+	{ if = "sock",   text = "", fg = "#f1fa8c" },
+	{ if = "sticky", text = "", fg = "#f1fa8c" },
+	{ if = "dummy",  text = "", fg = "#ff5555" },
+
+	# Fallback
+	{ if = "dir & hovered", text = "", fg = "#bd93f9" },
+	{ if = "dir",           text = "", fg = "#bd93f9" },
+	{ if = "exec",          text = "", fg = "#50fa7b" },
+	{ if = "!dir",          text = "", fg = "#f8f8f2" },
+]
+
+# : }}}

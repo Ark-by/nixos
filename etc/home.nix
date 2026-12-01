@@ -534,6 +534,10 @@ in
     }
     // lib.optionalAttrs (builtins.pathExists ./configs/zed/themes/ark-dracula.json) {
       "zed/themes/ark-dracula.json".source = ./configs/zed/themes/ark-dracula.json;
+    }
+    # схемы и шаблоны для set-theme: он читает ~/.config/themes/<name>.json
+    // lib.optionalAttrs (builtins.pathExists ./configs/themes) {
+      "themes".source = ./configs/themes;
     };
 
   # ══ Файлы, которые переписывает set-theme ═══════════════════════════════════

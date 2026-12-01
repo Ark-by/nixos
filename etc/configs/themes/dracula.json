@@ -1,0 +1,34 @@
+{
+  "name": "Dracula",
+  "bg": "#282a36",
+  "surface": "#44475a",
+  "fg": "#f8f8f2",
+  "accent": "#bd93f9",
+  "muted": "#6272a4",
+  "zed_comment": "#f5c867",
+
+  "ansi": [
+    "#21222c", "#ff5555", "#50fa7b", "#f1fa8c",
+    "#bd93f9", "#ff79c6", "#8be9fd", "#f8f8f2",
+    "#6272a4", "#ff6e6e", "#69ff94", "#ffffa5",
+    "#d6acff", "#ff92df", "#a4ffff", "#ffffff"
+  ],
+
+  "error": "#ff5555",
+  "warning": "#f1fa8c",
+  "success": "#50fa7b",
+  "info": "#8be9fd",
+  "info_accent": "#8be9fd",
+  "border": "#6272a4",
+  "border_dark": "#191a21",
+  "highlight": "#383a4c",
+  "elevated": "#21222c",
+  "bg2": "#343746",
+  "bg3": "#3c3f52",
+  "muted2": "#7a86b8",
+  "orange": "#ffb86c",
+  "teal": "#8be9fd",
+  "type": "#8be9fd",
+  "operator": "#ff79c6",
+  "cyan_dark": "#8be9fd"
+}

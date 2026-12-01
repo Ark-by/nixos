@@ -1,0 +1,10 @@
+{
+  "policies": {
+    "ExtensionSettings": {
+      "ATBC@EasonWong": {
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ATBC@EasonWong/latest.xpi"
+      }
+    }
+  }
+}
