@@ -190,8 +190,7 @@ else
 fi
 
 # ---------- 6. Micro: активная схема из палитры ----------
-mkdir -p "$cfg/micro/colorschemes"
-render "$tpl/micro.micro.tpl" "$cfg/micro/colorschemes/$MICRO_SCHEME.micro"
+# micro отключён: шаблона micro.micro.tpl нет в репозитории
 
 # ---------- 7. Zed: одна тема «Ark <палитра>» + выбор в settings ----------
 zed_dir="$cfg/zed/themes"

@@ -463,9 +463,6 @@ in
     };
   };
   programs.yazi.initLua = lib.mkIf (builtins.pathExists ./configs/yazi/init.lua) ./configs/yazi/init.lua;
-  programs.yazi.flavors = lib.mkIf (builtins.pathExists ./configs/yazi/flavors/ark.yazi) {
-    ark = ./configs/yazi/flavors/ark.yazi;
-  };
 
   xdg.configFile =
     {
@@ -482,15 +479,6 @@ in
       '';
 
       "hypr/hyprland.lua".source = ./configs/hypr/hyprland.lua;
-
-      # Рамки Hyprland — из той же палитры, что и всё остальное.
-      # (отдельной цели Stylix для Hyprland нет, поэтому генерируем сами)
-      "hypr/colors.lua".text = ''
-        return {
-          active   = "rgba(${palette.base0D}ff)",
-          inactive = "rgba(${palette.base04}aa)",
-        }
-      '';
 
       # hyprpaper: обои берём из ~/Pictures/Wallpapers/current.png — это симлинк
       # на выбранную через SUPER+W картинку. IPC включён, чтобы скрипт менял
@@ -532,32 +520,38 @@ in
     // lib.optionalAttrs (builtins.pathExists ./configs/fish/functions/fish_prompt.fish) {
       "fish/functions/fish_prompt.fish".source = ./configs/fish/functions/fish_prompt.fish;
     }
-    // lib.optionalAttrs (builtins.pathExists ./configs/zed/themes/ark-dracula.json) {
-      "zed/themes/ark-dracula.json".source = ./configs/zed/themes/ark-dracula.json;
-    }
     # схемы и шаблоны для set-theme: он читает ~/.config/themes/<name>.json
     // lib.optionalAttrs (builtins.pathExists ./configs/themes) {
       "themes".source = ./configs/themes;
     };
 
-  # ══ Файлы, которые переписывает set-theme ═══════════════════════════════════
-  # В store их линковать нельзя: set-theme обновляет их в рантайме, а симлинк
-  # read-only. Поэтому копируем один раз при активации, и только если файла нет.
-  home.activation.arkThemeQuickshell = lib.mkIf (builtins.pathExists ./configs/quickshell/theme.json) (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run mkdir -p "$HOME/.config/quickshell"
-      if [ ! -e "$HOME/.config/quickshell/theme.json" ]; then
-        run cp -f ${./configs/quickshell/theme.json} "$HOME/.config/quickshell/theme.json"
-      fi
-    ''
-  );
+  # ══ Тема-файлы, которые переписывает set-theme ══════════════════════════════
+  # В store их линковать нельзя: скрипт пишет в них в рантайме. Заливаем
+  # начальные версии только если файла ещё нет — дальше владелец set-theme.
+  home.activation.linksThemeSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/.config/hypr" "$HOME/.config/kitty" "$HOME/.config/yazi/flavors" \
+      "$HOME/.config/quickshell" "$HOME/.config/fish/conf.d" "$HOME/.config/zed/themes"
 
-  home.activation.arkThemeFish = lib.mkIf (builtins.pathExists ./configs/fish/conf.d/ark-theme.fish) (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run mkdir -p "$HOME/.config/fish/conf.d"
-      if [ ! -e "$HOME/.config/fish/conf.d/ark-theme.fish" ]; then
-        run cp -f ${./configs/fish/conf.d/ark-theme.fish} "$HOME/.config/fish/conf.d/ark-theme.fish"
-      fi
-    ''
-  );
+    ${lib.optionalString (builtins.pathExists ./configs/hypr/colors.lua) ''
+      [ -e "$HOME/.config/hypr/colors.lua" ] || run cp -f ${./configs/hypr/colors.lua} "$HOME/.config/hypr/colors.lua"
+    ''}
+    ${lib.optionalString (builtins.pathExists ./configs/kitty/theme.conf) ''
+      [ -e "$HOME/.config/kitty/theme.conf" ] || run cp -f ${./configs/kitty/theme.conf} "$HOME/.config/kitty/theme.conf"
+    ''}
+    ${lib.optionalString (builtins.pathExists ./configs/yazi/theme.toml) ''
+      [ -e "$HOME/.config/yazi/theme.toml" ] || run cp -f ${./configs/yazi/theme.toml} "$HOME/.config/yazi/theme.toml"
+    ''}
+    ${lib.optionalString (builtins.pathExists ./configs/quickshell/theme.json) ''
+      [ -e "$HOME/.config/quickshell/theme.json" ] || run cp -f ${./configs/quickshell/theme.json} "$HOME/.config/quickshell/theme.json"
+    ''}
+    ${lib.optionalString (builtins.pathExists ./configs/fish/conf.d/ark-theme.fish) ''
+      [ -e "$HOME/.config/fish/conf.d/ark-theme.fish" ] || run cp -f ${./configs/fish/conf.d/ark-theme.fish} "$HOME/.config/fish/conf.d/ark-theme.fish"
+    ''}
+    ${lib.optionalString (builtins.pathExists ./configs/zed/themes) ''
+      run cp -rn ${./configs/zed/themes}/. "$HOME/.config/zed/themes/" || true
+    ''}
+    ${lib.optionalString (builtins.pathExists ./configs/yazi/flavors) ''
+      run cp -rn ${./configs/yazi/flavors}/. "$HOME/.config/yazi/flavors/" || true
+    ''}
+  '';
 }
